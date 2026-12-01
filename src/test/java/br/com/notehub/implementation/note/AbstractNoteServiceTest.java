@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.UUID;
 
@@ -22,6 +23,9 @@ public abstract class AbstractNoteServiceTest {
 
     @InjectMocks
     protected NoteServiceImpl service;
+
+    @Mock
+    protected ApplicationEventPublisher publisher;
 
     @Mock
     protected UserRepository userRepository;
