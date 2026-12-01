@@ -5,6 +5,7 @@ import br.com.notehub.application.dto.request.note.CreateNoteREQ;
 import br.com.notehub.application.dto.response.note.DetailNoteRES;
 import br.com.notehub.application.dto.response.note.LowDetailNoteRES;
 import br.com.notehub.application.dto.response.page.PageRES;
+import br.com.notehub.application.events.note.NoteChangedEvent;
 import br.com.notehub.domain.feed.FeedService;
 import br.com.notehub.domain.follow.FollowService;
 import br.com.notehub.domain.note.Note;
@@ -18,6 +19,7 @@ import br.com.notehub.infra.exception.CustomExceptions;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -35,6 +37,7 @@ import java.util.function.Consumer;
 @RequiredArgsConstructor
 public class NoteServiceImpl implements NoteService {
 
+    private final ApplicationEventPublisher publisher;
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
     private final NoteRepository repository;
@@ -84,6 +87,10 @@ public class NoteServiceImpl implements NoteService {
         return new ArrayList<>(immutableList);
     }
 
+    private void publishChange(UUID noteId) {
+        publisher.publishEvent(new NoteChangedEvent(noteId));
+    }
+
     private void changeField(UUID idFromToken, UUID idFromPath, Consumer<Note> setter) {
         Note note = repository.findById(idFromPath).orElseThrow(EntityNotFoundException::new);
         validateAccess(idFromToken, note.getUser().getId());
@@ -91,6 +98,7 @@ public class NoteServiceImpl implements NoteService {
         note.setModifiedAt(Instant.now());
         note.setModified(true);
         repository.saveAndFlush(note);
+        publishChange(idFromPath);
     }
 
     private String createFullName(Note note) {
@@ -111,6 +119,7 @@ public class NoteServiceImpl implements NoteService {
         repository.save(note);
         updateCountIfPublic(note, true);
         feeder.onNoteCreated(note.getId());
+        publishChange(note.getId());
         return new LowDetailNoteRES(note);
     }
 
@@ -198,12 +207,15 @@ public class NoteServiceImpl implements NoteService {
         updateCountIfPublic(note, false);
         deleteNoteAndFlush(note);
         removeOrphanTags(oldTagNames);
+        publishChange(idFromPath);
     }
 
     @Transactional
     @Override
     public void deleteAllUserNotes(User user) {
         List<String> tags = tagRepository.findAllByNotesUserId(user.getId()).stream().map(Tag::getName).toList();
+        List<UUID> indexedIds = repository.findIndexableIdsByUserId(user.getId());
+        indexedIds.forEach(this::publishChange);
         repository.deleteAllByUserId(user.getId());
         repository.flush();
         removeOrphanTags(tags);

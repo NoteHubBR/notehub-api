@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -131,6 +132,12 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
 
     @EntityGraph(attributePaths = {"user", "tags"})
     Page<Note> findAllByUserUsernameAndHiddenFalse(Pageable pageable, String username);
+
+    @Query("SELECT n.id FROM Note n WHERE n.encrypted = false AND n.hidden = false")
+    Page<UUID> findIndexableIds(Pageable pageable);
+
+    @Query("SELECT n.id FROM Note n WHERE n.user.id = :userId AND n.hidden = false AND n.encrypted = false")
+    List<UUID> findIndexableIdsByUserId(UUID userId);
 
     @Modifying
     @Query("""
