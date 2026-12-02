@@ -145,6 +145,10 @@ public class User implements UserDetails {
         subscriptions.remove(subscription);
     }
 
+    public boolean canUseChat() {
+        return dev || sponsor;
+    }
+
     public static User signup(String email, String username, String displayName, String password) {
         User user = new User();
         user.email = email;
