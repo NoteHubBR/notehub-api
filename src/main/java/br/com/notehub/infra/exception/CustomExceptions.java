@@ -153,4 +153,28 @@ public class CustomExceptions {
         }
     }
 
+    public static class ChatNotAllowedException extends BusinessException {
+        public ChatNotAllowedException() {
+            super("Recurso exclusivo para devs e patrocinadores.");
+        }
+    }
+
+    public static class ChatQuotaExceededException extends BusinessException {
+        public ChatQuotaExceededException() {
+            super("Limite de conversa excedido, retorne em outro momento.");
+        }
+    }
+
+    public static class ChatTooLongException extends BusinessException {
+        public ChatTooLongException() {
+            super("Conversa muito longa, comece uma nova.");
+        }
+    }
+
+    public static class ChatUnavailableException extends BusinessException {
+        public ChatUnavailableException() {
+            super("Serviço indisponível, tente em instantes.");
+        }
+    }
+
 }
