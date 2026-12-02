@@ -2,6 +2,7 @@ package br.com.notehub.infra.ai.vector.store.repository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Repository;
@@ -31,6 +32,14 @@ public class VectorStoreRepository {
                 b.eq("noteId", noteId.toString()),
                 b.gte("chunk", keep)
         ).build());
+    }
+
+    public List<Document> search(String query, int topK, double threshold) {
+        return vectorStore.similaritySearch(SearchRequest.builder()
+                .query(query)
+                .topK(topK)
+                .similarityThreshold(threshold)
+                .build());
     }
 
 }
