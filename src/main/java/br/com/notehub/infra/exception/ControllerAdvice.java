@@ -308,27 +308,33 @@ public class ControllerAdvice {
 
     @ExceptionHandler(ChatNotAllowedException.class)
     private ResponseEntity<List<CustomResponse>> handleChatNotAllowedException(ChatNotAllowedException ex) {
-        FieldError error = new FieldError("chat", "chat", ex.getMessage());
+        FieldError error = new FieldError("chat", "message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(List.of(new CustomResponse(error)));
     }
 
     @ExceptionHandler(ChatQuotaExceededException.class)
     private ResponseEntity<List<CustomResponse>> handleChatQuotaExceededException(ChatQuotaExceededException ex) {
-        FieldError error = new FieldError("chat", "chat", ex.getMessage());
+        FieldError error = new FieldError("chat", "message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(List.of(new CustomResponse(error)));
     }
 
     @ExceptionHandler(ChatTooLongException.class)
     private ResponseEntity<List<CustomResponse>> handleChatTooLongException(ChatTooLongException ex) {
-        FieldError error = new FieldError("chat", "chat", ex.getMessage());
+        FieldError error = new FieldError("chat", "message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(List.of(new CustomResponse(error)));
     }
 
     @ExceptionHandler(ChatUnavailableException.class)
     private ResponseEntity<List<CustomResponse>> handleChatUnavailableException(ChatUnavailableException ex) {
-        FieldError error = new FieldError("chat", "chat", ex.getMessage());
+        FieldError error = new FieldError("chat", "message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(List.of(new CustomResponse(error)));
 
+    }
+
+    @ExceptionHandler(ChatNoteRequiredException.class)
+    private ResponseEntity<List<CustomResponse>> handleChatNoteRequiredException(ChatNoteRequiredException ex) {
+        FieldError error = new FieldError("chat", "message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(List.of(new CustomResponse(error)));
     }
 
 }

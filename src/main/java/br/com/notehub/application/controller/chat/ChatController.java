@@ -59,6 +59,7 @@ public class ChatController {
             @ApiResponse(responseCode = "400", description = "Invalid request body or the conversation is too long for the model.", content = @Content(examples = {})),
             @ApiResponse(responseCode = "403", description = "Access token is invalid or missing, the user is not a dev or sponsor, or the user cannot read the note in `noteId`.", content = @Content(examples = {})),
             @ApiResponse(responseCode = "404", description = "User or note not found.", content = @Content(examples = {})),
+            @ApiResponse(responseCode = "422", description = "Note id is required.", content = @Content(examples = {})),
             @ApiResponse(responseCode = "429", description = "The assistant usage limit was exceeded. Try again later.", content = @Content(examples = {})),
             @ApiResponse(responseCode = "500", description = "Internal server error.", content = @Content(examples = {})),
             @ApiResponse(responseCode = "503", description = "The assistant is temporarily unavailable. Try again in a few moments.", content = @Content(examples = {}))

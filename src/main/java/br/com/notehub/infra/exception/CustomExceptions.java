@@ -177,4 +177,10 @@ public class CustomExceptions {
         }
     }
 
+    public static class ChatNoteRequiredException extends BusinessException {
+        public ChatNoteRequiredException() {
+            super("Anexe uma nota para perguntar sobre.");
+        }
+    }
+
 }
