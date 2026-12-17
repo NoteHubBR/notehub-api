@@ -2,6 +2,7 @@ package br.com.notehub.application.controller.chat;
 
 import br.com.notehub.application.chat.ChatService;
 import br.com.notehub.application.dto.request.chat.ChatREQ;
+import br.com.notehub.application.dto.response.chat.ChatHealthRES;
 import br.com.notehub.application.dto.response.chat.ChatRES;
 import com.auth0.jwt.JWT;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +33,36 @@ public class ChatController {
         if (bearerToken == null) return null;
         String idFromToken = JWT.decode(bearerToken.replace("Bearer ", "")).getSubject();
         return UUID.fromString(idFromToken);
+    }
+
+    @Operation(
+            summary = "Check the assistant status",
+            description = """
+                    Returns whether the assistant is available right now. It does not call the model, so it costs no \
+                    usage quota and can be called whenever the client needs to know if it may send messages.
+                    
+                    The status is based on the most recent real requests. After a failure caused by the usage limit (429) \
+                    or by the model being overloaded (503), the assistant is reported as `busy` for a short period. \
+                    `retryAfterSeconds` tells how long to wait before checking again. When there is no recent failure, \
+                    the status is `online` and `retryAfterSeconds` is 0.
+                    
+                    As the status comes from past requests, `online` is not a guarantee that the next message will work, \
+                    only that no recent failure was seen.
+                    
+                    Only users who are devs or sponsors can use this endpoint.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Status returned successfully."),
+            @ApiResponse(responseCode = "403", description = "Access token is invalid or missing, or the user is not a dev or sponsor.", content = @Content(examples = {})),
+            @ApiResponse(responseCode = "404", description = "User not found.", content = @Content(examples = {})),
+            @ApiResponse(responseCode = "500", description = "Internal server error.", content = @Content(examples = {}))
+    })
+    @GetMapping("/health")
+    public ResponseEntity<ChatHealthRES> health(
+            @Parameter(hidden = true) @RequestHeader("Authorization") String accessToken
+    ) {
+        return ResponseEntity.status(HttpStatus.OK).body(service.health(getSubject(accessToken)));
     }
 
     @Operation(

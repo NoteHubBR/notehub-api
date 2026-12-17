@@ -1,9 +1,11 @@
 package br.com.notehub.application.chat;
 
 import br.com.notehub.application.chat.enums.ChatRole;
+import br.com.notehub.application.chat.enums.ChatStatus;
 import br.com.notehub.application.chat.records.ChatAnswer;
 import br.com.notehub.application.dto.request.chat.ChatMessageREQ;
 import br.com.notehub.application.dto.request.chat.ChatREQ;
+import br.com.notehub.application.dto.response.chat.ChatHealthRES;
 import br.com.notehub.application.dto.response.chat.ChatRES;
 import br.com.notehub.domain.note.Note;
 import br.com.notehub.domain.note.NoteAccessPolicy;
@@ -11,6 +13,7 @@ import br.com.notehub.domain.note.NoteRepository;
 import br.com.notehub.domain.user.User;
 import br.com.notehub.domain.user.UserRepository;
 import br.com.notehub.infra.ai.chat.error.GeminiErrorTranslator;
+import br.com.notehub.infra.ai.chat.health.ChatHealthMonitor;
 import br.com.notehub.infra.ai.chat.tools.NoteSearchTools;
 import br.com.notehub.infra.exception.CustomExceptions;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -43,6 +46,7 @@ public class ChatService {
     private final NoteAccessPolicy accessPolicy;
     private final ChatLinkResolver linkResolver;
     private final GeminiErrorTranslator errorTranslator;
+    private final ChatHealthMonitor healthMonitor;
     private final ChatClient chatClient;
     private final ObjectMapper objectMapper;
 
@@ -59,12 +63,15 @@ public class ChatService {
                     .toolContext(Map.of(NoteSearchTools.USER_ID_KEY, user.getId().toString()))
                     .call()
                     .content();
+            healthMonitor.recordSuccess();
             return parse(converter, raw);
         } catch (CustomExceptions.ChatUnavailableException e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Falha na chamada ao modelo", e);
-            throw errorTranslator.translate(e);
+            RuntimeException translated = errorTranslator.translate(e);
+            healthMonitor.recordFailure(translated);
+            throw translated;
         }
     }
 
@@ -127,6 +134,15 @@ public class ChatService {
 
     private boolean refersToCurrentNote(String message) {
         return CURRENT_NOTE.matcher(message).find();
+    }
+
+    public ChatHealthRES health(UUID idFromToken) {
+        User user = userRepository.findById(idFromToken).orElseThrow(EntityNotFoundException::new);
+        if (!user.canUseChat()) throw new CustomExceptions.ChatNotAllowedException();
+        long busyFor = healthMonitor.busyFor();
+        return busyFor > 0
+                ? new ChatHealthRES(ChatStatus.BUSY, busyFor)
+                : new ChatHealthRES(ChatStatus.ONLINE, 0);
     }
 
     public ChatRES chat(UUID idFromToken, ChatREQ req) {
