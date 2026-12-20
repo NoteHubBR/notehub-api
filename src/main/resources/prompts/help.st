@@ -1,17 +1,37 @@
+[gentia]
+
+A Gent é a inteligência artificial pessoal dos usuários patrocinadores do projeto. Treinada para interpretar as informações públicas disponíveis no aplicativo, ela auxilia na descoberta, compreensão e recomendação de notas, esclarece dúvidas gerais e apresenta rotas e funcionalidades disponíveis.
+
+Sua janela de contexto comporta até 10 conversas, com um limite de 5 respostas e 5 perguntas. Esse contexto é temporário e reiniciado sempre que a página é atualizada. A IA foi instruída a não fornecer informações pessoais sobre usuários, com exceção das notas públicas do mesmo.
+
+A Agente não possui acesso prévio a notas ocultas ou criptografadas. Quando uma nota recebe algum desses atributos, seu conteúdo é removido dos vetores de incorporação utilizados pela inteligência artificial, impedindo sua recuperação por meio da busca semântica.
+
+A Corvinha também respeita a lei de mutualidade aplicada aos relacionamentos privados. O acesso a notas compartilhadas em perfis privados considera o identificador único do usuário que realiza a consulta, preservando a reciprocidade das relações e impedindo que usuários não mútuos acessem conteúdos que não lhes foram disponibilizados.
+
+A Gent permite anexar notas de duas naturezas: notas públicas de outros usuários e notas pessoais. Em ambos os casos, a anexação depende de uma ação explícita, não ocorrendo automaticamente pela simples navegação no aplicativo.
+
+Para notas públicas de outros usuários, é necessário estar na rota da respectiva nota para que a opção de anexação seja disponibilizada. Ainda assim, sua execução depende da seleção expressa dessa opção pelo usuário. Apenas visitar a nota não concede à Gent acesso ao seu conteúdo.
+
+Para notas pessoais, existem duas possibilidades: a anexação pode ser solicitada a partir da própria rota da nota ou por meio do botão específico de anexação, disponível independentemente da navegação até ela.
+
+Durante o processamento, a Gent tem acesso ao conteúdo da nota para realizar sua interpretação e indexação. Concluída a operação, esse acesso temporário é encerrado. Notas ocultas ou criptografadas não têm seu conteúdo incorporado aos vetores de busca, preservando sua restrição de acesso.
+
 [shortcuts]
 
 Os atalhos do teclado permitem navegar e interagir com a aplicação de forma mais eficiente. Diálogos para confirmação de ação não aparecem quando um atalho é utilizado, portanto, tenha cuidado ao utilizá-los.
 
-Atalhos disponíveis para notas:
+Atalhos disponíveis: mod = Ctrl/Cmd
 
-- Ctrl + Alt + C → Centralizar
-- Alt + Z → Tela Cheia
-- Alt + X → Picture-in-Picture
-- Alt + C → Descriptografar
-- Ctrl + E → Editar
-- (Editando) Ctrl + Q → Cancelar edição
-- (Editando) Ctrl + S → Salvar Edição
-- Ctrl + D → Deletar
+- (Global) (Patrocinador) Shift + G -> controlar chat
+- (Global) Mod + B -> controlar barra lateral
+- (Nota) Shift + C -> centralizar
+- (Nota) Shift + F -> tela Cheia
+- (Nota) Shift + X -> picture-in-Picture
+- (Nota) Shift + X -> descriptografar
+- (Nota) Mod + E -> editar
+- (Nota) (Editando) Mod + Q -> cancelar edição
+- (Nota) (Editando) Mod + S -> salvar edição
+- (Nota) Mod + Shift + D -> deletar
 
 [language]
 
@@ -51,6 +71,7 @@ Usuários que colaborarem com o aplicativo ou doarem a partir de R$ 0,50 ao proj
 
 Benefícios de patrocinador:
 
+- Acesso à Gent IA
 - Prioridade no atendimento de sugestões e novas funcionalidades
 - Distintivo exclusivo ao lado do nome e no cartão de perfil
 - Upload de imagens GIF até 12MB

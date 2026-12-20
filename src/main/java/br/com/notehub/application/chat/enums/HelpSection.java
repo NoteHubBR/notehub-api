@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 public enum HelpSection {
 
+    GENTIA("gentia"),
     SHORTCUTS("shortcuts"),
     LANGUAGE("language"),
     SECURITY("security"),
