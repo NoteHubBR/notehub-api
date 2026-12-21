@@ -141,4 +141,16 @@ public class CustomExceptions {
         }
     }
 
+    public static class SponsorshipAlreadyExists extends BusinessException {
+        public SponsorshipAlreadyExists() {
+            super("Patrocínio já existe.");
+        }
+    }
+
+    public static class SponsorshipCodeNotExists extends BusinessException {
+        public SponsorshipCodeNotExists() {
+            super("Código não existe.");
+        }
+    }
+
 }

@@ -294,4 +294,16 @@ public class ControllerAdvice {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(List.of(new CustomResponse(error)));
     }
 
+    @ExceptionHandler(SponsorshipAlreadyExists.class)
+    private ResponseEntity<List<CustomResponse>> handleSponsorshipAlreadyExists(SponsorshipAlreadyExists ex) {
+        FieldError error = new FieldError("code", "code", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(List.of(new CustomResponse(error)));
+    }
+
+    @ExceptionHandler(SponsorshipCodeNotExists.class)
+    private ResponseEntity<List<CustomResponse>> handleSponsorshipCodeNotExists(SponsorshipCodeNotExists ex) {
+        FieldError error = new FieldError("code", "code", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(List.of(new CustomResponse(error)));
+    }
+
 }

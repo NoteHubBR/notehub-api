@@ -1,9 +1,11 @@
 package br.com.notehub.application.controller.payment;
 
+import br.com.notehub.application.dto.payment.SponsorshipCodeREQ;
 import br.com.notehub.application.dto.payment.SponsorshipREQ;
 import br.com.notehub.application.dto.payment.SponsorshipRES;
 import br.com.notehub.application.dto.payment.SponsorshipStatusRES;
 import br.com.notehub.application.payment.StripeService;
+import br.com.notehub.domain.code.SponsorshipCodeService;
 import com.auth0.jwt.JWT;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
@@ -22,6 +24,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1/payment")
 @Tag(name = "Payment Controller", description = "Endpoints for managing payments")
@@ -31,11 +35,34 @@ public class PaymentController {
     @Value("${payment.stripe.webhook.key}")
     private String secret;
 
+    private final SponsorshipCodeService codeService;
     private final StripeService stripeService;
 
     private String getSubject(String bearerToken) {
         if (bearerToken == null) return null;
         return JWT.decode(bearerToken.replace("Bearer ", "")).getSubject();
+    }
+
+    @Operation(
+            summary = "Redeems a free lifetime sponsorship code",
+            description = "Grants lifetime sponsor status to the authenticated user using a single-use code."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Code redeemed successfully. The user is now a sponsor."),
+            @ApiResponse(responseCode = "400", description = "Invalid input data.", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "403", description = "Invalid token."),
+            @ApiResponse(responseCode = "404", description = "User not found, or code not found or already redeemed.", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "409", description = "User is already a sponsor.", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "500", description = "Internal server error.", content = @Content(examples = {}))
+    })
+    @PostMapping("/redeem")
+    public ResponseEntity<Void> redeemSponsorship(
+            @Parameter(hidden = true) @RequestHeader("Authorization") String accessToken,
+            @Valid @RequestBody SponsorshipCodeREQ dto
+    ) {
+        UUID idFromToken = UUID.fromString(getSubject(accessToken));
+        codeService.redeem(idFromToken, dto.code());
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 
     @Operation(
