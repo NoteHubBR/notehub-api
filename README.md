@@ -12,7 +12,7 @@
 <br>
 <div align="center">
   <a href="LICENSE"><img width="100px" height="21px" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
-  <a href="https://github.com/notehubbr/notehub-api/releases/tag/v3.2"><img width="100px" height="21px" src="https://img.shields.io/badge/notehub-3.2-7c3aed"></a>
+  <a href="https://github.com/notehubbr/notehub-api/releases/tag/v4"><img width="100px" height="21px" src="https://img.shields.io/badge/notehub-4-7c3aed"></a>
 </div>
 
 ## Instalação
